@@ -12,7 +12,7 @@ What it does, in order (it asks before the motor moves):
  3. waits and checks that the errors stay 0 (they come back at once when the STM32 is not feeding the watchdog);
  4. if the encoder is not ready (or --force-calibrate): the encoder offset calibration. THE MOTOR MOVES about 180 deg
     and back and you must type I AM CLEAR first. It temporarily sets motor current_lim / calibration_current to the profile's
-    encoder_cal_* values (3 A and 4 A fail on this rotor, 5 A with 6 A pass);
+    encoder_cal_* values (3 A and 4 A fail on this rotor; 5 A / 6 A passed on 2026-11-17 but failed twice on 2026-11-18; 6 A / 7 A passed);
  5. applies the gentle profile (RAM only, never saved) and reads every value back;
  6. clears the 0x800 that enabling the watchdog can leave and checks that it stays 0;
  7. prints the same pre-arm verdict as tools/odrive_status.py --live.

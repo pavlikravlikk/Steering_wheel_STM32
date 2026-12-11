@@ -11,7 +11,7 @@ CubeMX/CMake firmware, host tools (all Python standard library) and a visualizer
 |---|---|
 | The day the hardware arrives (ordered steps, tools) | `docs/HARDWARE_BRINGUP.md` |
 | The ONE file with all hardware values | `config/hardware_profile.toml` -> `python3 tools/gen_config.py` |
-| Everything checked at once (tests, 4 builds, scans, mutations) | `bash tools/check_all.sh` |
+| Everything checked at once (tests, 6 firmware configurations, scans, mutations) | `bash tools/check_all.sh` |
 | What is still unknown / blocked | `make status` -> `docs/STATUS.md` |
 | Force feedback: safety case and bring-up | `docs/FFB_SAFETY.md` |
 | Module overview, adding pedals later | `docs/ARCHITECTURE.md` |
@@ -389,15 +389,17 @@ python stm_32_wheel.py
 
 ## What could not be verified without the hardware (and in this environment)
 
-Nothing below has been run on the real board:
+What is verified on hardware and what only on the host (state 2026-11-18; the details and dates are in
+`docs/STATUS.md` and `docs/HARDWARE_BRINGUP.md`):
 
-- **Firmware build:** since 2026-11-15 every configuration (default, `SIMULATE_INPUTS`,
-  `WHEEL_FFB=ON` with and without `WHEEL_FFB_ARM_ALLOWED`) is compiled and linked with
-  `arm-none-eabi-gcc` 14.2 by `tools/check_all.sh`, with zero warnings in our sources. It has
-  not been flashed or run on the board in these sessions.
-- **Force feedback** (everything in `Core/Src/ffb`): host tests, a simulated ODrive and a
-  descriptor self-check only; never enumerated by Linux, never connected to the motor. See
-  `docs/FFB_SAFETY.md` section 9.
+- **Firmware build:** every configuration (default, `SIMULATE_INPUTS`, `WHEEL_FFB=ON` without arming, with
+  `WHEEL_FFB_ARM_ALLOWED`, with `WHEEL_FFB_ARM_B1_ONLY`, and the extras) is compiled and linked with
+  `arm-none-eabi-gcc` 14.2 by `tools/check_all.sh`, with zero warnings in our sources. The FFB build with
+  arming is flashed and runs on the board.
+- **Force feedback** (everything in `Core/Src/ffb`): on the real board and motor (wheel DISMOUNTED, only the
+  rotor housing) steps F1-F7 are done: Linux `hid-pidff` accepts the descriptor, the watchdog runs, arming,
+  the spring and the effects work, and BeamNG on the Windows laptop plays forces. NOT tested on hardware:
+  the OVERSPEED fault. The wheel is not mounted (F8 is open). See `docs/FFB_SAFETY.md` section 9.
 - **Datasheet / schematic facts**: TIM3 on PC6/PC7 = AF2, that PC6/PC7 are free on the board
   and 5 V tolerant, the board's I2C pull-ups and the LSM303 addresses are from memory – the
   datasheet and UM1570 could not be fetched. Check them before wiring a 5 V push-pull encoder.

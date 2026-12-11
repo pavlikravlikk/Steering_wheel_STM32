@@ -96,7 +96,7 @@ If a check fails the wheel stays DISARMED and shows the reason (section 6).
   before using FFB with the wheel mounted.**
 - **Rotation limit (no mechanical stop yet):** the HID axis clamps at +-lock/2, but the wheel itself can still turn
   endlessly. With FFB armed there is a soft wall beyond +-lock/2 (smoothstep over `endstop_width_deg`, plus damping
-  while moving outward), limited by `ffb.max_amps` (0.3 A in the first tests, 1.0 A now): a hand overpowers it; when DISARMED or
+  while moving outward), limited by `ffb.max_amps` (0.3 A in the first tests, 5 A on 2026-11-18; see the profile): a hand overpowers it; when DISARMED or
   FAULT there is no limit at all. The centre is the power-up position, so power up with the wheel straight. A real
   multi-turn mechanical stop is needed before the wheel is mounted (a single pin only gives about +-170 deg; for 900 deg
   use a lead-screw / spiral / cable stop, or reduce `lock_to_lock_deg` to about 300 and use a pin).

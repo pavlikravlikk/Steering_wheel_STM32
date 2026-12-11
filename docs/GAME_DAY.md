@@ -1,29 +1,29 @@
 # Game day: BeamNG on the Windows laptop, hardware stays at the Linux laptop (variant A)
 
-**Numbers in this file (0.5 A, `vel_limit` 2) are from the day it was written; the current values are in `config/hardware_profile.toml` (2026-11-18: `max_amps` 1.0 A, `vel_limit` 4, `host_gain` 5).**
+**Numbers in this file (0.5 A, `vel_limit` 2) are from the day it was written; the current values are in `config/hardware_profile.toml` (2026-11-18: `max_amps` 5 A, `current_lim` 6 A, `vel_limit` 4, `vel_gain` 0.8, `host_gain` 1.0 = off).**
 
 Status when this was written (2026-11-17): everything up to F7 was done on Linux with the wheel DISMOUNTED (only the rotor housing,
 held by hand). Nothing in this file has been run yet. What is NOT verified: how the Windows HID PID driver treats our descriptor, the
 direction of game constant forces (convention PID / DirectInput, 90 deg = +X), the OVERSPEED fault on hardware.
 
 Safety rules for the whole session: the housing is held by the hand and the steering wheel stays dismounted; the force is capped at
-`ffb.max_amps` (profile; 0.5 A when this was written, 1.0 A = about 0.5 Nm now) by the firmware; hand next to the 24 V e-stop; **B1 pressed ONCE disarms** (never hold B1 for
+`ffb.max_amps` (profile; 0.5 A when this was written, 5 A = about 2.5 Nm on 2026-11-18; the wheel must stay DISMOUNTED at this value) by the firmware; hand next to the 24 V e-stop; **B1 pressed ONCE disarms** (never hold B1 for
 1 s or longer: that re-centres); mains terminals covered; fingers away from the gears.
 
 ## 1. Linux laptop: bring the rig to "ready" (every power-up)
 **Shortcut (2026-11-17): one command does steps 2-5 below** (close odrivetool first, the STM32 must be running):
 `~/odrive-env/bin/python tools/session_start.py`. It reads the errors WITH NAMES, clears only the normal watchdog leftover (0x800) and
-stops on anything else (read it, then `--force-clear`), calibrates at 5 A / 6 A after you type `I AM CLEAR` (the motor moves), applies
+stops on anything else (read it, then `--force-clear`), calibrates at the profile's `encoder_cal_current` / `encoder_cal_current_lim` (6 A / 7 A on 2026-11-18) after you type `I AM CLEAR` (the motor moves), applies
 the profile (RAM only), clears the leftover that enabling the watchdog causes, and prints the pre-arm verdict (`READY`). Tests use a fake
 ODrive; it has NOT been run on the real ODrive yet. Do the same after an STM32 restart (the cable move in section 2).
 
 1. 24 V on. STM32: ST-LINK and USER cables in the Linux laptop. ODrive USB in the Linux laptop.
 2. `odrv0.axis0.clear_errors()` in odrivetool, then `odrv0.axis0.error` must be 0 and stay 0 (the STM32 feeds the watchdog).
-3. Calibrate by hand (the ODrive comes up with the saved 6 A / 5 A values): `odrv0.axis0.clear_errors()`,
-   `odrv0.axis0.motor.config.current_lim = 6.0`, `odrv0.axis0.motor.config.calibration_current = 5.0`,
-   `odrv0.axis0.requested_state = 7` (the housing turns about 180 deg and back, hands clear), wait ~10 s, then
+3. Calibrate by hand (after a 24 V power-up the ODrive has no calibration; 2026-11-18/19: 7 A / 6 A): `odrv0.axis0.clear_errors()`,
+   `odrv0.axis0.motor.config.current_lim = 7.0`, `odrv0.axis0.motor.config.calibration_current = 6.0`,
+   `odrv0.axis0.requested_state = 7` (ENCODER_OFFSET_CALIBRATION; the housing turns about 180 deg and back, hands clear), wait ~10 s, then
    `current_state` 1, `error` 0, `encoder.error` 0, `encoder.is_ready` True. Close odrivetool (`Ctrl+D`, `y`).
-4. `~/odrive-env/bin/python tools/generated/odrive_setup.py --apply` (profile to RAM: 4 A, `vel_limit`, `vel_gain` 0.25, watchdog 0.25; values from the profile).
+4. `~/odrive-env/bin/python tools/generated/odrive_setup.py --apply` (profile to RAM: 6 A, `vel_limit` 4, `vel_gain` 0.8, watchdog 0.25; the values are the profile's).
 5. `~/odrive-env/bin/python tools/odrive_status.py --live` must end with `FFB precheck would PASS`.
    Keep the housing at the straight position: the centre is the position when the STM32 starts.
 
