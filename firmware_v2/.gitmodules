@@ -1,0 +1,12 @@
+[submodule "Drivers/CMSIS/Core"]
+	path = Drivers/CMSIS/Core
+	url = https://github.com/STMicroelectronics/cmsis_core.git
+[submodule "Drivers/CMSIS/Device/ST/STM32F3xx"]
+	path = Drivers/CMSIS/Device/ST/STM32F3xx
+	url = https://github.com/STMicroelectronics/cmsis_device_f3.git
+[submodule "Drivers/STM32F3xx_HAL_Driver"]
+	path = Drivers/STM32F3xx_HAL_Driver
+	url = https://github.com/STMicroelectronics/stm32f3xx_hal_driver.git
+[submodule "Middlewares/tinyusb"]
+	path = Middlewares/tinyusb
+	url = https://github.com/hathach/tinyusb.git

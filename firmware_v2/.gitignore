@@ -1,0 +1,44 @@
+# CMake & build artifacts
+build/
+build-*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+Makefile
+*.ninja
+.ninja_deps
+.ninja_log
+
+# Compiled objects & firmware binaries
+*.o
+*.obj
+*.d
+*.a
+*.so
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
+*.su
+*.cyclo
+
+# STM32CubeMX / Eclipse local files
+*.mxproject
+.settings/
+
+# Python / Host UI
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDEs & OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

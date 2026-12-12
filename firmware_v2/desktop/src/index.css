@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #090b0e;
+    color: #e2e8f0;
+    overflow: hidden;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #283142 #090b0e;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: #090b0e;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: #283142;
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: #3b4860;
+  }
+}
+
+.app-drag {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Motorsport Range Slider */
+input[type='range'].motorsport-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].motorsport-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #ff5500;
+  border: 2px solid #090b0e;
+  box-shadow: 0 0 0 1px rgba(255, 85, 0, 0.55);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+input[type='range'].motorsport-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+  background: #ff6e26;
+}
+
+input[type='range'].motorsport-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #ff5500;
+  border: 2px solid #090b0e;
+  box-shadow: 0 0 0 1px rgba(255, 85, 0, 0.55);
+}
+
+input[type='range'].motorsport-slider.slider-cyan::-webkit-slider-thumb {
+  background: #00d2ff;
+  box-shadow: 0 0 0 1px rgba(0, 210, 255, 0.55);
+}
+
+input[type='range'].motorsport-slider.slider-cyan::-moz-range-thumb {
+  background: #00d2ff;
+  box-shadow: 0 0 0 1px rgba(0, 210, 255, 0.55);
+}

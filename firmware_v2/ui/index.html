@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIY FFB Wheel Configurator (STM32 + ODrive)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" id="conn-dot"></span>
+        <div>
+          <h1>DIY FFB Wheel Configurator</h1>
+          <p class="subtitle" id="fw-info-badge">STM32F303 + ODrive · Disconnected</p>
+        </div>
+      </div>
+
+      <div class="conn-controls">
+        <label class="field-inline">
+          <span>Transport</span>
+          <select id="transport-select">
+            <option value="websocket">WebSocket Bridge (All Browsers)</option>
+            <option value="webserial">Web Serial (Chromium Direct)</option>
+          </select>
+        </label>
+
+        <label class="field-inline" id="port-picker-wrap">
+          <span>Port</span>
+          <select id="port-select">
+            <option value="auto">Auto (VID 1209 / PID FFB0)</option>
+          </select>
+        </label>
+
+        <button class="btn btn-secondary" id="btn-refresh-ports" title="Refresh serial ports">Refresh</button>
+        <button class="btn btn-primary" id="btn-connect">Connect</button>
+      </div>
+    </header>
+
+    <div class="banner banner-warn" id="bridge-hint" hidden></div>
+
+    <section class="status-strip card">
+      <div class="status-metrics">
+        <div class="metric-box">
+          <span class="metric-label">Safety FSM</span>
+          <span class="state-pill state-boot" id="fsm-state-pill">OFFLINE</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Vbus</span>
+          <span class="metric-value" id="vbus-readout">--.- V</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">ODrive Err</span>
+          <span class="metric-value mono" id="err-readout">0</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Telemetry</span>
+          <select id="tele-hz-select" class="compact-select">
+            <option value="0">Off</option>
+            <option value="30" selected>30 Hz</option>
+            <option value="50">50 Hz</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="btn btn-secondary" id="btn-cal" data-cmd="sys.cal!">Calibrate</button>
+        <button class="btn btn-secondary" id="btn-zero" data-cmd="axis.zero!">Zero Center</button>
+        <button class="btn btn-success" id="btn-arm" data-cmd="sys.arm!">Arm</button>
+        <button class="btn btn-warn" id="btn-disarm" data-cmd="sys.disarm!">Disarm</button>
+        <button class="btn btn-secondary" id="btn-clear" data-cmd="sys.clear!">Clear Faults</button>
+        <button class="btn btn-accent" id="btn-save" title="Blocked during ACTIVE_FFB or CALIBRATE">
+          Save to Flash <span class="dirty-badge" id="dirty-count" hidden>0</span>
+        </button>
+        <button class="btn btn-ghost" id="btn-defaults">Defaults</button>
+      </div>
+
+      <div class="profile-actions">
+        <select id="preset-select" class="compact-select" aria-label="Load Preset">
+          <option value="">Load Preset…</option>
+        </select>
+        <button class="btn btn-secondary" id="btn-export-json">Export JSON</button>
+        <button class="btn btn-secondary" id="btn-import-json">Import JSON</button>
+        <input type="file" id="import-file-input" accept="application/json,.json" hidden />
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <section class="telemetry-panel">
+        <div class="card wheel-card">
+          <div class="card-header">
+            <h2>Steering Angle</h2>
+            <span class="tag-alert" id="softlock-tag" hidden>SOFT-LOCK</span>
+          </div>
+
+          <div class="wheel-stage" id="wheel-badge">
+            <svg class="wheel-svg" viewBox="0 0 220 220" aria-label="Steering wheel position">
+              <circle cx="110" cy="110" r="98" class="wheel-track" />
+              <line x1="110" y1="6" x2="110" y2="20" class="wheel-tdc-marker" />
+              <g id="wheel-rotor" class="wheel-rotor">
+                <circle cx="110" cy="110" r="82" class="wheel-rim" />
+                <path d="M110 24 L110 38" class="wheel-top-stripe" />
+                <path d="M34 110 L82 110 M138 110 L186 110 M110 138 L110 186" class="wheel-spokes" />
+                <circle cx="110" cy="110" r="24" class="wheel-hub" />
+                <circle cx="110" cy="110" r="6" class="wheel-center-bolt" />
+              </g>
+            </svg>
+            <div class="wheel-numeric">
+              <div class="big-angle mono" id="angle-readout">0.0°</div>
+              <div class="sub-metrics mono">
+                <span id="vel-readout">0.0 °/s</span>
+                <span>·</span>
+                <span id="torque-readout">0.000 Nm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card scope-card">
+          <div class="card-header">
+            <h2>Live Torque &amp; Velocity</h2>
+            <div class="scope-controls">
+              <button class="btn btn-xs btn-secondary" id="btn-scope-pause">Pause</button>
+              <button class="btn btn-xs btn-secondary" id="btn-scope-clear">Clear</button>
+            </div>
+          </div>
+          <canvas id="scope-canvas" class="scope-canvas"></canvas>
+        </div>
+
+        <div class="card pedals-tele-card">
+          <div class="card-header">
+            <h2>Pedals &amp; Buttons (HID)</h2>
+            <span class="mono muted" id="btn-hex-readout">0x00000000</span>
+          </div>
+          <div class="pedal-meters" id="pedal-meters"></div>
+          <div class="button-grid" id="button-grid"></div>
+        </div>
+      </section>
+
+      <section class="config-panel card">
+        <nav class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="axis" role="tab">Axis &amp; Safety</button>
+          <button class="tab-btn" data-tab="effects" role="tab">FFB Effects</button>
+          <button class="tab-btn" data-tab="pedals" role="tab">Pedals</button>
+          <button class="tab-btn" data-tab="console" role="tab">Console</button>
+        </nav>
+
+        <div class="tab-content active" id="tab-axis">
+          <div class="section-note">
+            Changes apply immediately to RAM over USB CDC. Highlighted rows differ from Flash until you click <strong>Save to Flash</strong>.
+          </div>
+          <div class="param-list" id="axis-param-list"></div>
+        </div>
+
+        <div class="tab-content" id="tab-effects">
+          <div class="section-note">
+            DirectInput HID PID effect multipliers (0–200%), Desktop Idle Spring (0–100%), Always-On Base Damper (0–100%), Base Friction (0–50%), Game FFB Smoothing (0–100%), and Anti-Oscillation Damper (0–100%). Soft-Lock applies after Master Gain.
+          </div>
+          <div class="param-list" id="effects-param-list"></div>
+        </div>
+
+        <div class="tab-content" id="tab-pedals">
+          <div class="section-note">
+            Calibrate Min/Max endpoints with live ADC snapshot (<code>ped.&lt;ch&gt;.cal_min!</code> / <code>cal_max!</code>), deadzones, inversion, and progressive gamma.
+          </div>
+          <div class="pedals-config-grid" id="pedals-config-grid"></div>
+        </div>
+
+        <div class="tab-content" id="tab-console">
+          <div class="console-toolbar">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="console-hide-tele" checked />
+              <span>Hide <code>#T,...</code> telemetry stream</span>
+            </label>
+            <button class="btn btn-xs btn-secondary" id="btn-console-clear">Clear Log</button>
+          </div>
+          <pre class="console-log mono" id="console-log"></pre>
+          <form class="console-input-row" id="console-form">
+            <input type="text" id="console-cmd-input" class="mono" placeholder="Type command e.g. sys.state? or axis.range=900" autocomplete="off" />
+            <button class="btn btn-primary" type="submit">Send</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
