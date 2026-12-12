@@ -1,0 +1,5 @@
+--target=arm-none-eabi
+-DSTM32F303xC
+-I../../steeringwheel_firmware/Drivers/CMSIS/Include
+-I../../steeringwheel_firmware/Drivers/CMSIS/Device/ST/STM32F3xx/Include
+-I/usr/lib/arm-none-eabi/include

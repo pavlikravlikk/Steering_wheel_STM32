@@ -8,7 +8,7 @@ One line per decision: **what** — why — how to change it.
 - Branches: `main`, `wip-local` (current), `origin/main`. All my commits are local, on `wip-local`, prefix `wip:`; nothing pushed.
 
 ## Process
-- Teammates' zip extracted to a scratch dir outside the repo (`/tmp/claude-1000/.../scratchpad/teammates`); nothing executed, no file copied. — rule — n/a.
+- Teammates' zip extracted to a scratch dir outside the repo (a scratch dir under `/tmp`); nothing executed, no file copied. — rule — n/a.
 - ARM build directory is outside the repo (scratch). `build/` is git-ignored anyway. — keep repo clean — use `cmake --preset Debug` as usual.
 
 ## Firmware

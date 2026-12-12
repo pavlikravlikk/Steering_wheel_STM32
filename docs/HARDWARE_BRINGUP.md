@@ -22,7 +22,7 @@ read-only build (LED meanings, what X should do). This guide adds the order and 
 ```bash
 bash tools/check_all.sh          # or: make check
 ```
-Success: last line `ALL CHECKS PASSED` (tests, 4 firmware configurations, binary scans).
+Success: last line `ALL CHECKS PASSED` (tests, 6 firmware configurations, binary scans).
 Failure: open the log file named in the table.
 
 Install the udev rule once so no `sudo` is needed for the HID tools:
@@ -145,16 +145,21 @@ With `--save` the script also sets `motor.config.pre_calibrated = True` and save
 Note: the LPD3806 has no index pulse. With 0.5.x the **encoder** offset calibration is then
 very probably needed after every ODrive power-up (TODO(TBD): confirm). The FFB precheck
 refuses to arm while `encoder.is_ready` is false, so a missing calibration cannot be missed.
+**Bench result 2026-11-18 (supersedes the 5 A / 6 A of 2026-11-17 below): by hand the calibration passed with `calibration_current` 6 A and
+`current_lim` 7 A (profile `odrive.encoder_cal_current` / `encoder_cal_current_lim`); 5 A with 6 A failed twice with `CPR_POLEPAIRS_MISMATCH`
+(the rotor stopped at about 170 deg). It passed again by hand on 2026-11-19 (precheck PASS afterwards); `tools/session_start.py` reads these two values from the
+profile, but its calibration branch has not been run on the real ODrive.**
+
 **Bench result 2026-11-17: the calibration needs `calibration_current` 5 A with `current_lim` 6 A.** At 3 A and at 4 A it fails
 with `CPR_POLEPAIRS_MISMATCH` (the 4 kg rotor does not follow the field closely enough; the cpr was already measured as
 2398.7 counts per turn and is not the cause); at 5 A / 6 A it passes (repeated twice, rotor turns about 180 deg and
-back). `odrive_calibrate.py` therefore refuses (it requires current_lim <= profile 4 A). Per-session procedure until the
+back). `odrive_calibrate.py` therefore refuses (it requires current_lim <= the profile value, 6 A on 2026-11-18, while the calibration needs 7 A). Per-session procedure until the
 script is changed: power up the ODrive (it comes up with the SAVED values 6 A / 5 A, nothing was ever saved with
 `--save`), the STM32 running and feeding the watchdog, then in `odrivetool`: `odrv0.axis0.clear_errors()`,
-`odrv0.axis0.motor.config.current_lim = 6.0`, `odrv0.axis0.motor.config.calibration_current = 5.0`,
-`odrv0.axis0.requested_state = 7`, wait ~10 s, check `current_state 1`, `axis0.error 0`, `encoder.error 0`,
+`odrv0.axis0.motor.config.current_lim = 7.0`, `odrv0.axis0.motor.config.calibration_current = 6.0` (values of 2026-11-18),
+`odrv0.axis0.requested_state = 7` (ENCODER_OFFSET_CALIBRATION), wait ~10 s, check `current_state 1`, `axis0.error 0`, `encoder.error 0`,
 `encoder.is_ready True`; close odrivetool (it holds the USB interface) and apply the profile again with
-`odrive_setup.py --apply` (back to 4 A). Do NOT `--save` the watchdog setting before the STM32 feeds it (see F3).
+`odrive_setup.py --apply` (back to the profile `current_lim`, 6 A on 2026-11-18). Do NOT `--save` the watchdog setting before the STM32 feeds it (see F3).
 
 Failure: `CPR_POLEPAIRS_MISMATCH` -> wrong `cpr` (go back to H5), wrong `pole_pairs`, or too little calibration current (see above);
 `PHASE_RESISTANCE_OUT_OF_RANGE` -> phase wire loose, or `calibration_current` too low/high.
@@ -229,7 +234,7 @@ also set `FFB_SPRING_ONLY_WITHOUT_HOST=0` through `WHEEL_EXTRA_DEFINES` so the c
 Cause 2 (the main one): `ffb.slew_amps_per_s` 5 limited the rate of change of ALL forces; a 12.5 Hz 0.8 A sine came out as about
 +-0.1 A (= slew * period / 4) and a 150 ms pulse only ramped up. With 50 A/s the log shows a 0.8 A pulse in one sample, a +-0.8 A sine at
 12.5 Hz ("like cobblestones", felt well) and a +-0.25 A sine at 40 Hz ("buzzing"). The emergency stop does not use the limiter. Next
-optional steps: 100 A/s, then `max_amps` 1.0 A (the code ceiling); more than 1 A needs a reviewed safety case. Expect no fine gravel
+optional steps were: 100 A/s, then `max_amps` 1.0 A (the code ceiling then); since 2026-11-18 the ceiling is 6 A and `max_amps` is 5 A for the DISMOUNTED wheel (profile, `docs/FFB_SAFETY.md`); mounting the wheel needs the safety items of F8. Expect no fine gravel
 texture from this hardware (200 Hz command rate, friction); impacts, bumps and self-aligning force are realistic.
 
 ## What is verified only on the host (not on hardware)
